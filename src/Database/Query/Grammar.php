@@ -44,7 +44,12 @@ class Grammar extends IlluminateGrammar
     {
         $this->builder = $query;
 
+        $original = $query->columns;
+        $query->columns ??= ['*'];
+
         $components = $this->compileComponents($query);
+
+        $query->columns = $original;
 
         return $this->concatenate($components);
     }
@@ -185,11 +190,7 @@ class Grammar extends IlluminateGrammar
 
         $select = $query->distinct ? 'select distinct ' : 'select ';
 
-        // If there is a limit on the query, but not an offset, we will add the
-        // top clause to the query, which serves as a "limit" type clause
-        // within the SQL Server system similar to the limit keywords available
-        // in MySQL.
-        if ($query->limit > 0 && $query->offset <= 0) {
+        if (isset($query->limit) && $query->offset <= 0) {
             $select .= 'top '.$query->limit.' ';
         }
 
@@ -227,6 +228,10 @@ class Grammar extends IlluminateGrammar
      */
     protected function compileLimit(Builder $query, $limit)
     {
+        if ($query->offset > 0) {
+            return 'rows limit '.(int) $limit;
+        }
+
         return '';
     }
 
@@ -240,7 +245,7 @@ class Grammar extends IlluminateGrammar
     protected function compileOffset(Builder $query, $offset)
     {
         if ($offset > 0) {
-            return 'rows offset '.$offset;
+            return (isset($query->limit) ? 'offset ' : 'rows offset ').(int) $offset;
         }
 
         return '';

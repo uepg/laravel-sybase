@@ -108,6 +108,25 @@ The file is usualy found in **/etc/freetds/freetds.conf**. Set the configuration
     tds version = 5.0
 ```
 
+## Pagination
+
+For ordinary select queries, use `limit()`, `offset()`, `take()`, `skip()`,
+or Laravel's pagination methods:
+
+```php
+DB::connection('sybase')->table('users')
+    ->orderBy('id')
+    ->offset(10)
+    ->limit(5)
+    ->get();
+```
+
+Use a unique, stable ordering to avoid unpredictable page boundaries. A limit
+without an offset uses `TOP`; a positive offset uses the ASE `ROWS ... OFFSET`
+syntax, documented for ASE 16.0 SP02 PL05. Earlier ASE 16.0 patch levels may
+not support it.
+See the [SAP ASE 16.0 SP02 PL05 pagination documentation](https://help.sap.com/docs/SAP_ASE/e0d4539d39c34f52ae9ef822c2060077/26d84b4ddae94fed89d4e7c88bc8d1e6.html?version=16.0.2.5).
+
 ## Configuring the charset conversion
 This package offers to method to charset conversion, it can be converted in application layer or in database layer, we offered both methods because it can be useful for debugging, to config the application layer conversion you need to set up the following entries on the `database.php` file. You can view an example of the application encoding setup below:
 
